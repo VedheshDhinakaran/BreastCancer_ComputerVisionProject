@@ -1,0 +1,30 @@
+# data and caches (large / licensed)
+data/
+outputs/cache/
+outputs_smoke/
+*.npy
+
+# python / jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# LaTeX build files
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# unrelated tool metadata
+.sf/

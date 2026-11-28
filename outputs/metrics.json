@@ -1,0 +1,510 @@
+{
+ "smoke_test": false,
+ "n_images": 7909,
+ "n_patients": 81,
+ "image": {
+  "acc": 0.906941459097231,
+  "bal_acc": 0.905603754330091,
+  "sens": 0.9091913796279241,
+  "spec": 0.902016129032258,
+  "f1": 0.9306184012066365,
+  "mcc": 0.7916139596204828,
+  "auc": 0.9696335094088496,
+  "ppv": 0.9530797451245414,
+  "npv": 0.8194139194139194,
+  "kappa": 0.7895895513081649,
+  "prauc": 0.9862074286533185,
+  "brier": 0.06820030389061181,
+  "ece": 0.052742643875388615,
+  "n": 7909,
+  "tp": 4936,
+  "tn": 2237,
+  "fp": 243,
+  "fn": 493
+ },
+ "patient_x_mag": {
+  "acc": 0.9382716049382716,
+  "bal_acc": 0.9290021929824561,
+  "sens": 0.9517543859649122,
+  "spec": 0.90625,
+  "f1": 0.9559471365638766,
+  "mcc": 0.8529533720893006,
+  "auc": 0.9851973684210525,
+  "ppv": 0.9601769911504425,
+  "npv": 0.8877551020408163,
+  "kappa": 0.8528610354223434,
+  "prauc": 0.9940537351699665,
+  "brier": 0.04974755839362007,
+  "ece": 0.07164639604556472,
+  "n": 324,
+  "tp": 217,
+  "tn": 87,
+  "fp": 9,
+  "fn": 11
+ },
+ "patient": {
+  "acc": 0.9506172839506173,
+  "bal_acc": 0.9528508771929824,
+  "sens": 0.9473684210526315,
+  "spec": 0.9583333333333334,
+  "f1": 0.9642857142857143,
+  "mcc": 0.8858501008510241,
+  "auc": 0.9890350877192983,
+  "ppv": 0.9818181818181818,
+  "npv": 0.8846153846153846,
+  "kappa": 0.8843683083511777,
+  "prauc": 0.9956968100654993,
+  "brier": 0.042350014650468906,
+  "ece": 0.07476337997965102,
+  "n": 81,
+  "tp": 54,
+  "tn": 23,
+  "fp": 1,
+  "fn": 3
+ },
+ "ci_image": {
+  "acc": [
+   0.8679427430393994,
+   0.9443559741614627
+  ],
+  "bal_acc": [
+   0.866560897494399,
+   0.9404146638026213
+  ],
+  "sens": [
+   0.8621459573769493,
+   0.9562611011352964
+  ],
+  "spec": [
+   0.8442267948711729,
+   0.9507828103301417
+  ],
+  "f1": [
+   0.8980609361310998,
+   0.9605298610226579
+  ],
+  "mcc": [
+   0.7006541857965871,
+   0.8674211818770889
+  ],
+  "auc": [
+   0.9477399694725144,
+   0.98593243929114
+  ]
+ },
+ "ci_patient": {
+  "acc": [
+   0.9012345679012346,
+   0.9876543209876543
+  ],
+  "bal_acc": [
+   0.8957909750481902,
+   0.9918065838180856
+  ],
+  "sens": [
+   0.8845833333333333,
+   1.0
+  ],
+  "spec": [
+   0.8571428571428571,
+   1.0
+  ],
+  "f1": [
+   0.9255925463901451,
+   0.9917388967278102
+  ],
+  "mcc": [
+   0.7640716050105065,
+   0.9732933447518232
+  ],
+  "auc": [
+   0.9692941845354126,
+   1.0
+  ]
+ },
+ "ablation": [
+  {
+   "Configuration": "Phikon-v2 linear probe (image-wise)",
+   "Img acc": 0.9111139208496649,
+   "Img AUC": 0.964825102941788,
+   "Pat acc": 0.9382716049382716,
+   "Pat bal.acc": 0.9320175438596491,
+   "Pat F1": 0.9557522123893806,
+   "Pat MCC": 0.8541033199812581,
+   "Pat AUC": 0.986111111111111,
+   "Pat errors": 5
+  },
+  {
+   "Configuration": "HistoMosaic instance head, mean over patient",
+   "Img acc": 0.906941459097231,
+   "Img AUC": 0.9696335094088496,
+   "Pat acc": 0.9629629629629629,
+   "Pat bal.acc": 0.9736842105263157,
+   "Pat F1": 0.972972972972973,
+   "Pat MCC": 0.917662935482247,
+   "Pat AUC": 0.9941520467836258,
+   "Pat errors": 3
+  },
+  {
+   "Configuration": "HistoMosaic w/o deep instance supervision",
+   "Img acc": NaN,
+   "Img AUC": NaN,
+   "Pat acc": 0.9382716049382716,
+   "Pat bal.acc": 0.9320175438596491,
+   "Pat F1": 0.9557522123893806,
+   "Pat MCC": 0.8541033199812581,
+   "Pat AUC": 0.9846491228070176,
+   "Pat errors": 5
+  },
+  {
+   "Configuration": "HistoMosaic w/o stain-consistency loss",
+   "Img acc": 0.9088380326210647,
+   "Img AUC": 0.970587837717396,
+   "Pat acc": 0.9382716049382716,
+   "Pat bal.acc": 0.9320175438596491,
+   "Pat F1": 0.9557522123893806,
+   "Pat MCC": 0.8541033199812581,
+   "Pat AUC": 0.9904970760233918,
+   "Pat errors": 5
+  },
+  {
+   "Configuration": "HistoMosaic w/o magnification hierarchy (flat MIL)",
+   "Img acc": 0.9075736502718422,
+   "Img AUC": 0.9700042038277115,
+   "Pat acc": 0.9382716049382716,
+   "Pat bal.acc": 0.944078947368421,
+   "Pat F1": 0.954954954954955,
+   "Pat MCC": 0.8603090020146066,
+   "Pat AUC": 0.989766081871345,
+   "Pat errors": 5
+  },
+  {
+   "Configuration": "HistoMosaic (full)",
+   "Img acc": 0.906941459097231,
+   "Img AUC": 0.9696335094088496,
+   "Pat acc": 0.9506172839506173,
+   "Pat bal.acc": 0.9528508771929824,
+   "Pat F1": 0.9642857142857143,
+   "Pat MCC": 0.8858501008510241,
+   "Pat AUC": 0.9890350877192983,
+   "Pat errors": 4
+  }
+ ],
+ "conformal_image": [
+  {
+   "target": 0.99,
+   "coverage": 0.9898849412062207,
+   "mean_set_size": 1.3493488430901504,
+   "singleton_frac": 0.6506511569098495,
+   "singleton_acc": 0.9844539448115041
+  },
+  {
+   "target": 0.95,
+   "coverage": 0.9449993678088254,
+   "mean_set_size": 1.0986218232393477,
+   "singleton_frac": 0.9013781767606525,
+   "singleton_acc": 0.9389816243512414
+  },
+  {
+   "target": 0.9,
+   "coverage": 0.8912631179668732,
+   "mean_set_size": 0.9716778353774181,
+   "singleton_frac": 0.9683904412694399,
+   "singleton_acc": 0.9186577882230056
+  }
+ ],
+ "conformal_patient": [
+  {
+   "target": 0.99,
+   "coverage": 0.9876543209876543,
+   "mean_set_size": 1.5802469135802468,
+   "singleton_frac": 0.41975308641975306,
+   "singleton_acc": 0.9705882352941176
+  },
+  {
+   "target": 0.95,
+   "coverage": 0.9753086419753086,
+   "mean_set_size": 1.0864197530864197,
+   "singleton_frac": 0.9135802469135802,
+   "singleton_acc": 0.972972972972973
+  },
+  {
+   "target": 0.9,
+   "coverage": 0.9259259259259259,
+   "mean_set_size": 0.9506172839506173,
+   "singleton_frac": 0.9506172839506173,
+   "singleton_acc": 0.974025974025974
+  }
+ ],
+ "selective_image": [
+  {
+   "coverage": 0.5,
+   "accuracy": 0.9919069296914517,
+   "n_auto": 3954
+  },
+  {
+   "coverage": 0.7,
+   "accuracy": 0.9813945086705202,
+   "n_auto": 5536
+  },
+  {
+   "coverage": 0.8,
+   "accuracy": 0.9642800695432274,
+   "n_auto": 6327
+  },
+  {
+   "coverage": 0.9,
+   "accuracy": 0.9407136836189941,
+   "n_auto": 7118
+  },
+  {
+   "coverage": 0.95,
+   "accuracy": 0.9252062816076657,
+   "n_auto": 7514
+  },
+  {
+   "coverage": 1.0,
+   "accuracy": 0.906941459097231,
+   "n_auto": 7909
+  }
+ ],
+ "selective_patient": [
+  {
+   "coverage": 0.5,
+   "accuracy": 0.975,
+   "n_auto": 40
+  },
+  {
+   "coverage": 0.7,
+   "accuracy": 0.9824561403508771,
+   "n_auto": 57
+  },
+  {
+   "coverage": 0.8,
+   "accuracy": 0.9846153846153847,
+   "n_auto": 65
+  },
+  {
+   "coverage": 0.9,
+   "accuracy": 0.9726027397260274,
+   "n_auto": 73
+  },
+  {
+   "coverage": 1.0,
+   "accuracy": 0.9506172839506173,
+   "n_auto": 81
+  }
+ ],
+ "leaky_probe": {
+  "acc": 0.9716778353774181,
+  "bal_acc": 0.970937401588839,
+  "sens": 0.9729231902744521,
+  "spec": 0.9689516129032258,
+  "f1": 0.9792361883574342,
+  "mcc": 0.9349038998718923,
+  "auc": 0.9962208628690604
+ },
+ "honest_probe": {
+  "acc": 0.9111139208496649,
+  "bal_acc": 0.89867713117725,
+  "sens": 0.9320316817093387,
+  "spec": 0.8653225806451613,
+  "f1": 0.9350457359327359,
+  "mcc": 0.7943513091532166,
+  "auc": 0.964825102941788
+ },
+ "faithfulness": [
+  {
+   "method": "Transformer relevance (Phikon-v2)",
+   "deletion_AUC": 0.7004657857436815,
+   "insertion_AUC": 0.8832355044604767,
+   "p_del_vs_random": 1.6295557943119345e-11
+  },
+  {
+   "method": "Occlusion (fused)",
+   "deletion_AUC": 0.6564104208317237,
+   "insertion_AUC": 0.9096649051168745,
+   "p_del_vs_random": 4.438894697863482e-11
+  },
+  {
+   "method": "Random order",
+   "deletion_AUC": 0.8061681267532972,
+   "insertion_AUC": 0.8139920732323207,
+   "p_del_vs_random": NaN
+  }
+ ],
+ "morph_surrogate": {
+  "acc": 0.799721835883171,
+  "bal_acc": 0.7670524260393704,
+  "sens": 0.8546693682077731,
+  "spec": 0.6794354838709677,
+  "f1": 0.8541973490427098,
+  "mcc": 0.5344568685023444,
+  "auc": 0.7886357762078207
+ },
+ "per_fold": [
+  {
+   "fold": 0,
+   "patients": 17,
+   "img_acc": 0.8907967032967034,
+   "pat_acc": 0.9411764705882353
+  },
+  {
+   "fold": 1,
+   "patients": 16,
+   "img_acc": 0.9418360196215837,
+   "pat_acc": 0.9375
+  },
+  {
+   "fold": 2,
+   "patients": 16,
+   "img_acc": 0.8403307888040712,
+   "pat_acc": 0.875
+  },
+  {
+   "fold": 3,
+   "patients": 16,
+   "img_acc": 0.8771310993533216,
+   "pat_acc": 1.0
+  },
+  {
+   "fold": 4,
+   "patients": 16,
+   "img_acc": 0.9806046776953794,
+   "pat_acc": 1.0
+  }
+ ],
+ "per_mag": [
+  {
+   "mag": "40x",
+   "n": 1995,
+   "acc": 0.8927318295739348,
+   "bal_acc": 0.8866598540145985,
+   "sens": 0.9029197080291971,
+   "spec": 0.8704,
+   "auc": 0.9564344525547446
+  },
+  {
+   "mag": "100x",
+   "n": 2081,
+   "acc": 0.9106198942815954,
+   "bal_acc": 0.9112886145653687,
+   "sens": 0.9095337508698678,
+   "spec": 0.9130434782608695,
+   "auc": 0.9736068067964228
+  },
+  {
+   "mag": "200x",
+   "n": 2013,
+   "acc": 0.9185295578738202,
+   "bal_acc": 0.9201929628047161,
+   "sens": 0.9158273381294963,
+   "spec": 0.9245585874799358,
+   "auc": 0.9761123364550734
+  },
+  {
+   "mag": "400x",
+   "n": 1820,
+   "acc": 0.9054945054945055,
+   "bal_acc": 0.9039695423623995,
+   "sens": 0.9082792207792207,
+   "spec": 0.8996598639455783,
+   "auc": 0.9691020076861913
+  }
+ ],
+ "per_subtype": [
+  {
+   "label": 0,
+   "subtype": "A",
+   "images": 444,
+   "patients": 4,
+   "acc": 0.8648648648648649,
+   "name": "adenosis"
+  },
+  {
+   "label": 0,
+   "subtype": "F",
+   "images": 1014,
+   "patients": 10,
+   "acc": 0.908284023668639,
+   "name": "fibroadenoma"
+  },
+  {
+   "label": 0,
+   "subtype": "PT",
+   "images": 453,
+   "patients": 3,
+   "acc": 0.9094922737306843,
+   "name": "phyllodes tumour"
+  },
+  {
+   "label": 0,
+   "subtype": "TA",
+   "images": 569,
+   "patients": 7,
+   "acc": 0.9138840070298769,
+   "name": "tubular adenoma"
+  },
+  {
+   "label": 1,
+   "subtype": "DC",
+   "images": 3451,
+   "patients": 38,
+   "acc": 0.9675456389452333,
+   "name": "ductal carcinoma"
+  },
+  {
+   "label": 1,
+   "subtype": "LC",
+   "images": 626,
+   "patients": 5,
+   "acc": 0.9536741214057508,
+   "name": "lobular carcinoma"
+  },
+  {
+   "label": 1,
+   "subtype": "MC",
+   "images": 792,
+   "patients": 9,
+   "acc": 0.7462121212121212,
+   "name": "mucinous carcinoma"
+  },
+  {
+   "label": 1,
+   "subtype": "PC",
+   "images": 560,
+   "patients": 6,
+   "acc": 0.7303571428571428,
+   "name": "papillary carcinoma"
+  }
+ ],
+ "external": {},
+ "config": {
+  "data_root": "c:\\1Data\\Ved_Data\\AmritaCSE\\Research\\Research_Sem7\\BreastCancer_CV\\BreastCancer_ComputerVisionProject\\data\\BreaKHis_v1",
+  "out": "c:\\1Data\\Ved_Data\\AmritaCSE\\Research\\Research_Sem7\\BreastCancer_CV\\BreastCancer_ComputerVisionProject\\outputs",
+  "seed": "42",
+  "n_folds": "5",
+  "n_seeds": "3",
+  "n_boot": "1000",
+  "threshold": "0.5",
+  "n_views": "9",
+  "extract_bs": "8",
+  "d_model": "256",
+  "dropout": "0.25",
+  "epochs": "40",
+  "bags_per_patient": "3",
+  "bag_batch": "8",
+  "bag_min": "16",
+  "bag_max": "64",
+  "lr": "0.0003",
+  "wd": "0.01",
+  "label_smooth": "0.05",
+  "lam_inst": "0.5",
+  "lam_sub": "0.2",
+  "lam_cons": "0.1",
+  "llm_enabled": "True",
+  "llm_model": "llama3.2:3b",
+  "llm_url": "http://localhost:11434/api/chat",
+  "n_explain": "60"
+ }
+}

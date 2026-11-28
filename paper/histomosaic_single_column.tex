@@ -1,0 +1,574 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\thesection.\Alph{subsection}}
+\setlength{\parskip}{3pt}
+\newenvironment{widefigure}{\begin{figure}[t]}{\end{figure}}
+\newenvironment{widetable}{\begin{table}[t]\small}{\end{table}}
+
+\newcommand{\IncFig}[2]{\IfFileExists{figures/#2.png}{\includegraphics[#1]{figures/#2.png}}{\fbox{\parbox{0.8\linewidth}{\centering\footnotesize [figure \texttt{\detokenize{#2}} is produced by the notebook]}}}}
+% ---- numbers from the notebooks' result files (outputs/metrics.json, outputs/ablation/ablation_metrics.json) ----
+\newcommand{\RImgAcc}{90.7\%}
+\newcommand{\RImgAccLo}{86.8\%}
+\newcommand{\RImgAccHi}{94.4\%}
+\newcommand{\RImgAUC}{0.970}
+\newcommand{\RImgAUCLo}{0.948}
+\newcommand{\RImgAUCHi}{0.986}
+\newcommand{\RImgBalAcc}{90.6\%}
+\newcommand{\RImgSens}{90.9\%}
+\newcommand{\RImgSpec}{90.2\%}
+\newcommand{\RImgFone}{0.931}
+\newcommand{\RImgMCC}{0.792}
+\newcommand{\RImgECE}{0.053}
+\newcommand{\RImgBrier}{0.068}
+\newcommand{\RPmAcc}{93.8\%}
+\newcommand{\RPmAUC}{0.985}
+\newcommand{\RPatAcc}{95.1\%}
+\newcommand{\RPatAccLo}{90.1\%}
+\newcommand{\RPatAccHi}{98.8\%}
+\newcommand{\RPatAUC}{0.989}
+\newcommand{\RPatBalAcc}{95.3\%}
+\newcommand{\RPatSens}{94.7\%}
+\newcommand{\RPatSpec}{95.8\%}
+\newcommand{\RPatFone}{0.964}
+\newcommand{\RPatMCC}{0.886}
+\newcommand{\RPatErrors}{4}
+\newcommand{\RNPatients}{81}
+\newcommand{\RNImages}{7,909}
+\newcommand{\RSelSeventy}{98.1\%}
+\newcommand{\RSelFifty}{99.2\%}
+\newcommand{\RConfCov}{94.5\%}
+\newcommand{\RConfSingle}{90.1\%}
+\newcommand{\RConfSingleAcc}{93.9\%}
+\newcommand{\RLeakyAcc}{97.2\%}
+\newcommand{\RHonestProbeAcc}{91.1\%}
+\newcommand{\RMorphAcc}{80.0\%}
+\newcommand{\RMorphAUC}{0.789}
+\newcommand{\RProbePatAcc}{93.8\%}
+\newcommand{\RProbeImgAcc}{91.1\%}
+\newcommand{\RFullPatAcc}{95.1\%}
+\newcommand{\RNoConsPatAcc}{93.8\%}
+\newcommand{\RFlatPatAcc}{93.8\%}
+\newcommand{\RBagOnlyPatAcc}{93.8\%}
+\newcommand{\RInstMeanPatAcc}{96.3\%}
+\newcommand{\RNoConsImgAcc}{90.9\%}
+\newcommand{\RFlatImgAcc}{90.8\%}
+\newcommand{\RDelVit}{0.700}
+\newcommand{\RDelOcc}{0.656}
+\newcommand{\RDelRand}{0.806}
+\newcommand{\RExtAcc}{--}
+\newcommand{\RExtAUC}{--}
+\newcommand{\RResultsAreSmoke}{0}
+\newcommand{\RInsVit}{0.883}
+\newcommand{\RInsOcc}{0.910}
+\newcommand{\RInsRand}{0.814}
+\newcommand{\RSelPatSeventy}{98.2\%}
+\newcommand{\RFoldMin}{84.0\%}
+\newcommand{\RFoldMax}{98.1\%}
+\newcommand{\RPatFoldMin}{87.5\%}
+\newcommand{\RMCAcc}{74.6\%}
+\newcommand{\RPCAcc}{73.0\%}
+\newcommand{\RECEPat}{0.075}
+\begin{document}
+\begin{center}
+{\Large\bfseries HistoMosaic: Patient-Level Breast Cancer Histopathology with Multiple-Instance Learning, Calibrated Uncertainty and Checked LLM Reports\par}
+\vspace{0.8em}
+{\normalsize Vundela Lasya, \quad Vedhesh Dhinakaran, \quad Tripty Singh}\\[0.3em]
+{\small Department of Computer Science and Engineering, Amrita School of Computing,\\ Amrita Vishwa Vidyapeetham, Bengaluru, India}
+\end{center}
+\vspace{0.3em}
+\begin{abstract}
+\noindent Results on the BreakHis histopathology dataset are often reported with image-level random splits, which put images of the same patient on both sides of the split and say little about new patients.
+We evaluate a patient-level pipeline, HistoMosaic, with a patient-disjoint protocol on BreakHis (\RNImages{} images, \RNPatients{} patients).
+Frozen embeddings from a pathology foundation model and an ImageNet network, computed for stain-perturbed views, feed a two-level attention network that pools images within each magnification and then across magnifications.
+The pipeline also gives nuclear segmentation, conformal prediction sets, explanation maps tested with deletion and insertion curves, and a language-model report whose numbers are checked against the model output.
+On the fold assignment fixed in advance it reaches \RImgAcc{} image-level and \RPatAcc{} patient-level accuracy (\RPatErrors{} of \RNPatients{} patients wrong).
+Averaged over three fold assignments the patient-level accuracy is 93.4\%, so the figure above is at the favourable end of a range. A repeated-split ablation shows that a linear probe on the same Phikon-v2 features is as accurate as the full model (94.7\% patient-level, 90.9\% image-level), and that training on stain-jittered views, not the attention network, protects against a synthetic stain shift.
+A linear probe scores \RLeakyAcc{} with a leaky image-level split and \RHonestProbeAcc{} when patients are held out.
+\end{abstract}
+\noindent\textbf{Index Terms---}\emph{Breast cancer, histopathology, BreakHis, multiple-instance learning, foundation models, stain augmentation, patient-level evaluation, conformal prediction, explainable AI, large language models}
+\medskip
+\section{Introduction}
+Breast cancer is one of the most common cancers in women, and a histopathological examination of biopsy tissue is still the reference for a definitive diagnosis.
+Reading these slides is hard work. Staining and tissue preparation differ between laboratories, image quality varies, and a few benign lesions look a lot like malignant ones. This has pushed researchers towards computer-aided diagnosis based on deep learning \cite{suh2020,mcKinney2020,wu2020,rana2026,singh2026}.
+
+Three problems keep coming up in this literature. The first is evaluation. On BreakHis \cite{spanhol2016}, many papers split the data at the image level, so near-identical fields of view from one patient appear on both sides of the split and the reported accuracy, often 97--99\%, does not describe how the model behaves on a new patient.
+The second is stain and scanner variation: a network trained on slides from one source can pick up patient- or stain-specific cues. Pathology foundation models \cite{filiot2024,chen2024uni,vorontsov2024} help here, but it is not obvious how best to combine them with the fact that a diagnosis is made per patient, from several fields of view at several magnifications.
+The third is usability. Explanation maps such as Grad-CAM \cite{selvaraju2017} are usually shown without any test of whether they reflect the decision, confidence is rarely calibrated, and when a language model is used to write a summary there is nothing to stop it from stating things the imaging model never said.
+
+We build a pipeline that treats a patient as a set of fields of view and tries to deal with all three problems. Our contributions are modest in each part and mainly lie in putting them together and testing them carefully:
+(i) a patient-disjoint evaluation with a fixed threshold and patient-clustered confidence intervals;
+(ii) a two-level attention model over frozen foundation features that pools images within a magnification and then across magnifications;
+(iii) calibration, conformal prediction sets and referral of uncertain cases, together with explanation methods that we check with deletion and insertion tests; and
+(iv) a language-model report that is built from a structured evidence record and checked against it automatically.
+A separate ablation study, with repeated cross-validation and a stain-shift test, asks which of these parts actually matter for accuracy. Its answer is less flattering than we expected, and we report it as it came out.
+
+
+\section{Literature Survey}
+Deep learning for breast imaging started largely with mammography. Suh \emph{et al.} \cite{suh2020} trained a network to find cancer in digital mammograms of different densities, and McKinney \emph{et al.} \cite{mcKinney2020} evaluated an AI system on screening data from several countries, where it matched radiologists and reduced both false positives and false negatives.
+Wu \emph{et al.} \cite{wu2020} showed that deep networks improve radiologists' screening performance, Rodriguez-Ruiz \emph{et al.} \cite{rodriguez2019} compared stand-alone AI with 101 radiologists, Kim \emph{et al.} \cite{kim2020} measured how AI assistance changes cancer detection and false-positive recall in a multireader study, and Schaffter \emph{et al.} \cite{schaffter2020} evaluated combined AI and radiologist reading of screening mammograms.
+In parallel, lesion-level work appeared: Becker \emph{et al.} \cite{becker2017} tested a multipurpose image analysis software, Ribli \emph{et al.} \cite{ribli2018} detected and classified lesions, Kooi \emph{et al.} \cite{kooi2017} scaled up computer-aided detection, and \cite{kooi2017b} used bilateral symmetry and temporal change to find malignant masses.
+
+More recent papers add segmentation, attention and explanation. Rana \cite{rana2026} combines lesion segmentation, classification and explainable diagnosis, and Singh \emph{et al.} \cite{singh2026} apply attention-based deep learning to histopathology images to highlight discriminative tissue regions.
+Not all recent work is image-based in the usual sense: \cite{ss2026} analyses structural-variant breakpoint hotspots in breast cancer genomes, and \cite{atm2026} proposes a deep learning framework for microwave-imaging-based screening.
+Kolawole \cite{kolawole} combines mammography, ultrasound and histopathology, Kumar \emph{et al.} \cite{kumar2026} use a Vision Transformer with Grad-CAM for lesion classification, Ranjan \emph{et al.} \cite{ranjan2026} review the challenges of AI in breast cancer detection, and Abdulkadiri \emph{et al.} \cite{abdulkadiri2026} study transfer learning for mammography when data are scarce.
+Object detectors have been tried as well: Jafari \emph{et al.} \cite{jafari2026} tune a YOLOv11 model with a gravitational search algorithm and Kalman filtering, and Sahoo \emph{et al.} \cite{sahoo2026} compare YOLOv5 and YOLOv8 for real-time detection in mammograms.
+
+Our own group has worked on the problem for some time. Nair \emph{et al.} \cite{nair2022} proposed Breast Cancer Hybrid Net, an SVM--CNN combination evaluated on a set of 3,538 images and compared with VGG16, ResNet-50 and InceptionV3, with deployment in mind.
+Mishra \emph{et al.} \cite{mishra2023} combined logistic regression with a deep neural network to separate benign from malignant mammograms, and Pattanayak \emph{et al.} \cite{pattanayak2025} used radiomic features and an optimised InceptionV3 on DCE-MRI to predict pathological complete response to neoadjuvant chemotherapy.
+These three papers are mostly about getting a good classifier. Our two earlier manuscripts moved towards interpretable analysis of CBIS-DDSM-R lesions \cite{lasya_cbis,sanchez2025} and towards patient-disjoint evaluation on BreakHis; the latter, HistoXNet \cite{lasya_histoxnet}, reached 89.3\% image-level and 92.6\% patient-level accuracy.
+
+Two other lines of work are directly relevant. Magnification-independent classification of BreakHis images has been studied before \cite{bayramoglu2016}. Attention-based multiple-instance learning \cite{ilse2018,lu2021clam,shao2021transmil} is the usual way of turning many tiles into one decision, but in pathology it is mostly applied to whole-slide images and not to a small set of fields of view taken at several magnifications.
+For reporting, retrieval-augmented generation \cite{lewis2020} grounds a language model in retrieved text; in the imaging papers we reviewed, the generated statements were rarely checked against the numbers the imaging model had actually produced.
+
+\subsection{Research Gaps}
+Table~\ref{tab:cmp} contrasts the reviewed approaches with ours. From the survey we take five gaps as the starting point of this work.
+\textbf{(1)} Evaluation protocols are often optimistic: image-level splits and tuning on the test set hide the performance on unseen patients.
+\textbf{(2)} Robustness to staining, scanners and populations is seldom measured, and most studies use one dataset.
+\textbf{(3)} Localisation, segmentation, classification and explanation are usually treated as separate tasks.
+\textbf{(4)} Explanation maps are rarely tested for faithfulness, and calibrated uncertainty with a way to refer doubtful cases is uncommon.
+\textbf{(5)} Predictions are rarely turned into a statement a clinician can verify.
+The survey also points to multimodal fusion, breast-density effects and real-time inference as open problems; they are outside the scope of this paper.
+
+\begin{widetable}
+\caption{Comparison with existing approaches (capabilities, not accuracy). ``---'': no such component in the abstract-level information we reviewed.}\label{tab:cmp}
+\centering\footnotesize
+\begin{tabular}{@{}p{2.4cm}p{2.6cm}p{5.4cm}p{5.0cm}@{}}
+\toprule
+Approach & Modality & Task & Explanation / report\\
+\midrule
+\cite{suh2020,mcKinney2020,wu2020} & Mammography & Detection, screening classification & Limited\\
+\cite{ribli2018,kooi2017} & Mammography & Lesion detection and classification & Limited\\
+\cite{kumar2026} & Breast lesion images & ViT classification & Grad-CAM\\
+\cite{jafari2026,sahoo2026} & Mammography & YOLO detection and classification & Limited\\
+\cite{singh2026} & Histopathology & Attention-based classification & Attention regions\\
+\cite{nair2022,mishra2023,pattanayak2025} & Histology, mammography, MRI & SVM--CNN; LR + DNN; radiomics + InceptionV3 & ---\\
+\cite{lasya_histoxnet} & Histopathology & Tri-branch image and patient classification, conformal sets & Grad-CAM, occlusion, SHAP, LLM\\
+\textbf{This paper} & Histopathology & Two-level MIL at patient level, nuclear segmentation, conformal referral & Four tested maps, SHAP, checked LLM report\\
+\bottomrule
+\end{tabular}
+\end{widetable}
+
+
+\section{Dataset}
+We use BreakHis \cite{spanhol2016}: \RNImages{} haematoxylin--eosin images (700$\times$460 pixels) of breast tumour tissue from surgical open biopsies, taken at 40$\times$, 100$\times$, 200$\times$ and 400$\times$ (1,995, 2,081, 2,013 and 1,820 images). There are 2,480 benign and 5,429 malignant images in eight subtypes (Table~\ref{tab:data}).
+The file names contain a slide identifier, which we use as the patient identifier; this gives \RNPatients{} distinct identifiers (the original publication mentions 82 patients), one of whom contributes slides of two malignant subtypes. The image counts agree with the original publication. Some subtypes rest on very few patients (three for phyllodes tumour, four for adenosis), which limits what any patient-level analysis can say about them.
+
+\begin{table}[t]
+\caption{BreakHis composition (7,909 images from 81 patients in total).}\label{tab:data}
+\centering\footnotesize
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Class & Subtype & Images & Patients\\
+\midrule
+Benign & Adenosis & 444 & 4\\
+ & Fibroadenoma & 1,014 & 10\\
+ & Phyllodes tumour & 453 & 3\\
+ & Tubular adenoma & 569 & 7\\
+Malignant & Ductal carcinoma & 3,451 & 38\\
+ & Lobular carcinoma & 626 & 5\\
+ & Mucinous carcinoma & 792 & 9\\
+ & Papillary carcinoma & 560 & 6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Method}
+Figure~\ref{fig:arch} gives an overview. A patient is a bag of images; each image is embedded under several stain conditions by frozen encoders, the embeddings are pooled by a two-level attention network into a patient score, and the score is accompanied by uncertainty, explanations and a report. A classical nuclear-segmentation branch runs alongside and supplies interpretable evidence but takes no part in the decision.
+
+\begin{widefigure}
+\centering\IncFig{width=0.9\textwidth}{fig_architecture}
+\caption{Overview of the pipeline. Steps 1--7 produce the patient score; steps 8--10 and the classical branch provide uncertainty, explanations and the report.}\label{fig:arch}
+\end{widefigure}
+
+\subsection{Patient-Disjoint Protocol}
+Patients are split into five folds, stratified by diagnosis. For fold $k$ every model is trained on the other four folds only, and every image of fold $k$ is scored once, so each prediction is out-of-fold with respect to its patient. No checkpoint is chosen on held-out patients, and the decision threshold (0.5), the ablation grid and the training schedule were fixed before any result was computed. A check in the code confirms that no patient appears in both training and test sets.
+
+\subsection{Stain-Space Views and Foundation Features}
+Following colour deconvolution \cite{ruifrok2001}, a pixel is converted to optical density $\mathbf{o}=-\ln(\mathbf{I})/s$ ($s=-\ln 10^{-6}$) and projected onto haematoxylin, eosin and DAB concentrations, $\mathbf{c}=\mathbf{o}\mathbf{M}^{-1}$, with $\mathbf M$ the Ruifrok--Johnston stain matrix. Each concentration is perturbed as
+\begin{equation}
+\tilde c_j=\alpha_j c_j+\beta_j ,
+\end{equation}
+with $\alpha_j\sim\mathcal U(0.9,1.1)$ and $\beta_j\sim\mathcal U(-0.05,0.05)$, and converted back to RGB, which mimics differences in staining without changing the tissue \cite{tellez2019}.
+For every image we keep nine views: the clean image and two jittered copies, each cut into a left, a centre and a right square crop.
+Each view is embedded by two frozen encoders: Phikon-v2 \cite{filiot2024}, a ViT-L/16 trained on histology tiles with DINOv2-style self-supervision \cite{oquab2024} (we use the concatenated \texttt{[CLS]} and mean patch token, 2,048 values), and an ImageNet-22k ConvNeXt-Tiny \cite{liu2022convnext} (768 values). Because both are frozen, the embeddings are computed once and all later training works on cached features.
+
+\subsection{Two-Level Attention Network}
+A patient is a bag of embeddings $\mathbf x_i$ with magnification $m_i\in\{1,\dots,4\}$. Each is projected to $\mathbf h_i\in\mathbb R^{256}$ (LayerNorm, linear layer, GELU, dropout). At the first level, the images of one magnification are pooled with gated attention \cite{ilse2018},
+\begin{equation}
+s_i=\mathbf w^\top\big(\tanh(\mathbf V\mathbf h_i)\odot\sigma(\mathbf U\mathbf h_i)\big),\quad a_i=\frac{e^{s_i}}{\sum_{j\in\mathcal I_m}e^{s_j}},\quad \mathbf z_m=\sum_{i\in\mathcal I_m}a_i\mathbf h_i .
+\end{equation}
+At the second level the four vectors $\mathbf z_m+\mathbf e_m$, with a learned embedding $\mathbf e_m$ per magnification, are pooled by another gated attention into a patient vector, which a linear head maps to the patient malignancy logit. Missing magnifications are masked, so the same network can score a whole patient, one magnification or a single image.
+Two auxiliary heads on $\mathbf h_i$ predict image-level malignancy and the eight-class subtype; they are used only for training, but the image-level head also provides the image-level results. The loss is
+\begin{equation}
+\begin{split}
+\mathcal L={}&\mathrm{BCE}_{\text{patient}}+\lambda_i\,\mathrm{BCE}_{\text{image}}+\lambda_s\,\mathrm{CE}_{\text{subtype}}\\
+&+\lambda_c\big(1-\cos(\mathbf h_i,\mathbf h_i')\big),
+\end{split}
+\end{equation}
+with $\lambda_i=0.5$, $\lambda_s=0.2$, $\lambda_c=0.1$. Here $\mathbf h_i'$ is the embedding of the same crop under a different stain condition, so the last term asks the representation not to change with staining. Targets use label smoothing (0.05) and class weights.
+In each step we draw eight patients and a random subset of 16--64 of their images, which creates many different bags from few patients. We train for 40 epochs with AdamW (learning rate $3\times10^{-4}$, weight decay 0.01, one-cycle schedule) and average three independently seeded networks. At test time logits are averaged over the three clean crops.
+Predictions are made at three levels: image (the image head), patient$\times$magnification (the bag restricted to one magnification) and patient (all images).
+
+\subsection{Nuclear Evidence Branch}
+Haematoxylin deconvolution, Otsu thresholding, a distance-transform watershed and region properties give 17 descriptors per image, such as nuclear count and density, size and its variability, eccentricity, solidity and nearest-neighbour spacing. A gradient-boosted model on these features, explained with SHAP \cite{lundberg2017}, provides interpretable evidence and the morphometric statements of the report. It is not fused into the decision.
+
+\subsection{Uncertainty}
+Calibration is measured with the expected calibration error over ten bins \cite{guo2017} and the Brier score. For conformal prediction \cite{angelopoulos2021} we use the score $s=1-\hat p_y$; the quantile $q_k$ for fold $k$ is computed from the out-of-fold scores of the other folds only, and the prediction set is $\mathcal C(x)=\{y:1-\hat p_y(x)\le q_k\}$. For selective prediction \cite{geifman2017}, images are ranked by $|\hat p-0.5|$ minus the disagreement between ensemble members and views, and accuracy is reported against coverage.
+
+\subsection{Explanations and Faithfulness Tests}
+We produce (i) a transformer-relevance map for the Phikon-v2 branch, using gradient-weighted attention rollout \cite{chefer2021}, $\mathbf R\leftarrow\mathbf R+\bar{\mathbf A}^{(l)}\mathbf R$ with $\bar{\mathbf A}^{(l)}=\mathbb E_h[(\nabla\mathbf A^{(l)}\odot\mathbf A^{(l)})^{+}]$, back-propagated through the trained image head; (ii) occlusion sensitivity \cite{zeiler2014} of the fused score on a $7\times7$ grid; (iii) the attention weights of the network; and (iv) SHAP values of the nuclear features.
+To test faithfulness we follow the deletion and insertion idea of \cite{petsiuk2018}: the grid cells are ranked by a map and replaced by the mean colour one by one (deletion), or restored into a mean-coloured image (insertion), while the probability of the predicted class is tracked. A faithful map makes the probability fall faster on deletion and rise faster on insertion than a random ranking does. We run the test on 60 images, 30 per class, each explained by the fold model that never saw its patient.
+
+\subsection{Evidence Record and Checked LLM Report}
+For a chosen patient we assemble a JSON record: the patient probability and call, the fraction of images called malignant, probabilities and attention per magnification, the most influential images, the learned subtype profile, the nearest training cases (cosine similarity in the standardised Phikon-v2 space, searched only in folds that exclude the patient), nuclear measurements compared with training medians, prediction sets, a referral flag and the cross-validated accuracy.
+A locally hosted Llama 3.2 3B model (Ollama, temperature 0.2) sees only this record and writes five short sections. A verifier then checks the text: every number must match a value in the record (or its percentage form) at the precision used; diagnostic or treatment wording and phrases such as ``confidence interval'' are rejected; the probability and the call must be stated; sentences about referral must agree with the record; and the text must defer to a pathologist. After three failed attempts, or if no model is running, a fixed template report is produced instead. The language model never sees the image and has no influence on the classification.
+
+
+\section{Experimental Setup}
+All results come from pooled out-of-fold predictions: the \RNImages{} images (image level), the 324 patient--magnification pairs and the \RNPatients{} patients. We report accuracy, balanced accuracy, sensitivity, specificity, F1, the Matthews correlation coefficient (MCC), ROC-AUC, Brier score and ECE. Confidence intervals come from a bootstrap that resamples patients, not images, because images of one patient are not independent.
+Everything ran on one 8~GB laptop GPU with PyTorch, timm and Transformers. Extracting the nine views for all images took about 16 minutes; training the networks on cached features takes a few minutes per fold.
+The ablation study is described in Section~\ref{sec:abl}; it uses three different fold assignments, because with 81 patients the result of a single split depends heavily on which few patients happen to be held out.
+
+The notebooks, the cached outputs and the source of this paper are in the project repository: github.com/VedheshDhinakaran/BreastCancer\_ComputerVisionProject
+
+
+\section{Results}
+\subsection{Main Results}
+Table~\ref{tab:main} shows the pooled out-of-fold results for the fold assignment that was fixed at the start. Image-level accuracy is \RImgAcc{} (95\% CI \RImgAccLo--\RImgAccHi) and patient-level accuracy is \RPatAcc{} (\RPatAccLo--\RPatAccHi), which means \RPatErrors{} of the \RNPatients{} patients are wrong; patient$\times$magnification accuracy is \RPmAcc{}. Figure~\ref{fig:roc} shows the ROC curves. Sensitivity and specificity are close to each other at both levels.
+The model is reasonably calibrated (ECE \RImgECE{} and Brier score \RImgBrier{} at image level). Accuracy varies a lot between folds, from \RFoldMin{} to \RFoldMax{} at image level, which is what one expects when only 16 or 17 patients are held out at a time. Accuracy is similar across the four magnifications, from 89.3\% at 40$\times$ to 91.9\% at 200$\times$ (Table~\ref{tab:sub}). By subtype, mucinous and papillary carcinoma are the weakest (\RMCAcc{} and \RPCAcc{} of images correct); both have few patients, and adenosis, which has four, reaches 86.5\%. Of the four misclassified patients, three are malignant patients scored as benign (one of them at 0.48, just below the threshold) and one is a benign patient scored as malignant.
+
+\begin{table}[t]
+\caption{Results on the pre-specified fold assignment (image-level CIs from a patient-clustered bootstrap).}\label{tab:main}
+\centering\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Metric & Image & Patient\\
+\midrule
+Accuracy & \RImgAcc{} (\RImgAccLo--\RImgAccHi) & \RPatAcc{} (\RPatAccLo--\RPatAccHi)\\
+Balanced accuracy & \RImgBalAcc & \RPatBalAcc\\
+Sensitivity & \RImgSens & \RPatSens\\
+Specificity & \RImgSpec & \RPatSpec\\
+F1 & \RImgFone & \RPatFone\\
+MCC & \RImgMCC & \RPatMCC\\
+ROC-AUC & \RImgAUC{} (\RImgAUCLo--\RImgAUCHi) & \RPatAUC\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Image-level accuracy (\%) per magnification and per subtype.}\label{tab:sub}
+\centering\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Group & Images & Patients & Accuracy\\
+\midrule
+40$\times$ & 1,995 & -- & 89.3 \\
+100$\times$ & 2,081 & -- & 91.1 \\
+200$\times$ & 2,013 & -- & 91.9 \\
+400$\times$ & 1,820 & -- & 90.5 \\
+\midrule
+Adenosis & 444 & 4 & 86.5 \\
+Fibroadenoma & 1,014 & 10 & 90.8 \\
+Phyllodes tumour & 453 & 3 & 90.9 \\
+Tubular adenoma & 569 & 7 & 91.4 \\
+Ductal carcinoma & 3,451 & 38 & 96.8 \\
+Lobular carcinoma & 626 & 5 & 95.4 \\
+Mucinous carcinoma & 792 & 9 & 74.6 \\
+Papillary carcinoma & 560 & 6 & 73.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering\IncFig{width=\columnwidth}{fig_roc_pr}
+\caption{ROC curves at image and patient level, precision--recall curves, and image-level ROC per magnification.}\label{fig:roc}
+\end{figure}
+
+\subsection{Ablation Study}\label{sec:abl}
+The single split above is not enough to say which part of the pipeline matters, since one patient moves the patient-level accuracy by 1.2 points. We therefore repeated the five-fold cross-validation with three different patient-to-fold assignments (the first is the split of Table~\ref{tab:main}) and two seeds per fold, for twelve configurations: the full model; the model without the magnification hierarchy, without the stain-consistency loss, without instance supervision, trained on clean views only (with and without the consistency loss), and with only one of the two encoders; and four linear probes (Phikon-v2, Phikon-v2 trained with jittered views, both encoders, ConvNeXt).
+Held-out patients were scored under three conditions: clean images, the mild jitter that the networks see in training, and a strong shift ($\alpha\in[0.7,1.3]$, $\beta\in[-0.12,0.12]$) that no network sees. Figure~\ref{fig:stainex} shows what these look like. The strong shift recolours the slide far more than the difference between most laboratories, so it is a stress test and not a substitute for an external cohort. Differences from the full model are tested with a paired bootstrap over patients and Holm-corrected for the number of comparisons.
+
+\begin{figure}[t]
+\centering\IncFig{width=\columnwidth}{fig_abl_stain_examples}
+\caption{The same field of view clean, under mild jitter and under the strong shift used only at test time.}\label{fig:stainex}
+\end{figure}
+
+\begin{widetable}
+\caption{Ablation: accuracy in \% averaged over three fold assignments, with the SD across the three assignments after $\pm$. For patients the mean number of misclassified patients out of 81 is given in brackets. ``n/a'': the image head is not trained in that configuration.}\label{tab:abl}
+\centering\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Clean test images} & Mild shift & \multicolumn{2}{c}{Strong shift}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-4}\cmidrule(lr){5-6}
+Configuration & Image & Patient (errors) & Image & Image & Patient (errors)\\
+\midrule
+\textbf{HistoMosaic (full)} & 90.7$\pm$0.8 & 93.4 (5.3) & 87.7 & 80.0$\pm$0.4 & 90.1 (8.0) \\
+no magnification hierarchy & 90.6$\pm$0.9 & 93.0 (5.7) & 87.7 & 79.9$\pm$0.5 & 90.5 (7.7) \\
+no stain-consistency loss & 90.6$\pm$0.9 & 93.4 (5.3) & 87.7 & 80.1$\pm$0.3 & 91.4 (7.0) \\
+no instance supervision & n/a & 92.2 (6.3) & n/a & n/a & 88.5 (9.3) \\
+clean views only & 90.7$\pm$0.6 & 94.2 (4.7) & 78.2 & 68.6$\pm$0.9 & 89.3 (8.7) \\
+clean views + consistency & 90.7$\pm$0.6 & 93.8 (5.0) & 81.0 & 71.6$\pm$0.5 & 86.0 (11.3) \\
+Phikon-v2 features only & 90.8$\pm$0.7 & 93.4 (5.3) & 88.2 & 79.7$\pm$0.4 & 91.8 (6.7) \\
+ConvNeXt features only & 79.7$\pm$0.2 & 93.4 (5.3) & 75.3 & 68.9$\pm$0.5 & 88.1 (9.7) \\
+\midrule
+linear probe, Phikon-v2 & 90.9$\pm$0.5 & 94.7 (4.3) & 80.8 & 72.5$\pm$0.7 & 88.5 (9.3) \\
+linear probe, Phikon-v2, stain aug. & 90.4$\pm$0.6 & 94.7 (4.3) & 87.7 & 79.5$\pm$0.3 & 91.8 (6.7) \\
+linear probe, both encoders & 90.8$\pm$0.4 & 93.8 (5.0) & 80.3 & 72.3$\pm$0.1 & 84.8 (12.3) \\
+linear probe, ConvNeXt & 85.1$\pm$0.6 & 88.9 (9.0) & 69.9 & 64.1$\pm$0.8 & 70.4 (24.0) \\
+\bottomrule
+\end{tabular}
+\end{widetable}
+
+\begin{widetable}
+\caption{Accuracy difference to the full model in percentage points with 95\% patient-clustered bootstrap intervals, and Holm-adjusted $p$-values (negative: worse than the full model).}\label{tab:paired}
+\centering\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Clean, image} & \multicolumn{2}{c}{Clean, patient} & \multicolumn{2}{c}{Strong shift, image}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Configuration & $\Delta$ [CI] & $p$ & $\Delta$ [CI] & $p$ & $\Delta$ [CI] & $p$\\
+\midrule
+no magnification hierarchy & $-$0.1 [$-$0.2, +0.1] & 1.000 & $-$0.4 [$-$1.6, +0.8] & 1.000 & $-$0.1 [$-$0.2, 0.0] & 0.136 \\
+no stain-consistency loss & 0.0 [$-$0.2, +0.1] & 1.000 & 0.0 [$-$1.6, +1.6] & 1.000 & +0.1 [$-$0.1, +0.2] & 1.000 \\
+no instance supervision & n/a & -- & $-$1.2 [$-$4.5, +1.6] & 1.000 & n/a & -- \\
+clean views only & 0.0 [$-$2.2, +1.9] & 1.000 & +0.8 [$-$1.2, +3.3] & 1.000 & $-$11.4 [$-$14.3, $-$8.4] & 0.002 \\
+clean views + consistency & +0.1 [$-$2.1, +2.0] & 1.000 & +0.4 [$-$1.6, +2.9] & 1.000 & $-$8.4 [$-$10.3, $-$6.3] & 0.002 \\
+Phikon-v2 features only & +0.1 [$-$0.3, +0.5] & 1.000 & 0.0 [$-$1.6, +1.6] & 1.000 & $-$0.3 [$-$0.9, +0.4] & 1.000 \\
+ConvNeXt features only & $-$10.9 [$-$14.7, $-$7.1] & 0.002 & 0.0 [$-$4.1, +4.1] & 1.000 & $-$11.1 [$-$13.0, $-$9.0] & 0.002 \\
+linear probe, Phikon-v2 & +0.3 [$-$1.8, +2.2] & 1.000 & +1.2 [$-$0.4, +3.7] & 1.000 & $-$7.5 [$-$9.9, $-$5.0] & 0.002 \\
+linear probe, Phikon-v2, stain aug. & $-$0.3 [$-$1.0, +0.4] & 1.000 & +1.2 [$-$0.4, +3.7] & 1.000 & $-$0.5 [$-$1.6, +0.7] & 1.000 \\
+linear probe, both encoders & +0.1 [$-$2.1, +2.1] & 1.000 & +0.4 [$-$0.8, +2.1] & 1.000 & $-$7.7 [$-$9.8, $-$5.6] & 0.002 \\
+linear probe, ConvNeXt & $-$5.5 [$-$8.7, $-$2.4] & 0.002 & $-$4.5 [$-$9.9, +0.0] & 0.669 & $-$15.9 [$-$20.2, $-$11.8] & 0.002 \\
+\bottomrule
+\end{tabular}
+\end{widetable}
+
+\textbf{Clean images.} Every configuration that uses the Phikon-v2 features ends up within half a point of the others at image level (90.4--90.9\%), and between 92.2\% and 94.7\% at patient level (Table~\ref{tab:abl}). The linear probe is nominally the best at patient level (94.7\% against 93.4\% for the full model, about one patient), but none of the differences between the full model and a Phikon-v2 variant is significant after correction (Table~\ref{tab:paired}).
+Averaged over the three splits the full model gets 93.4\% of patients (SD 1.4) and 90.7\% of images right. The \RPatAcc{} of the first split was the best of the three: the other two give 92.6\%, while the probe gets 93.8\%, 95.1\% and 95.1\%.
+The ConvNeXt features contribute nothing: adding them to Phikon-v2 changes image accuracy from 90.8\% to 90.7\%, and using them alone costs 10.9 points ([$-$14.7, $-$7.1], $p=0.002$).
+
+\textbf{Architectural components.} Removing the magnification hierarchy changes accuracy by $-$0.1 points per image and $-$0.4 per patient, removing the consistency loss by 0.0 and 0.0, and dropping the instance supervision by $-$1.2 per patient ([$-$4.5, +1.6]); all of these lie inside their intervals. We cannot show that any of the three components improves accuracy on BreakHis.
+
+\textbf{Stain shift.} The configurations separate under stain shift (Fig.~\ref{fig:stain}). The networks trained on clean views only lose 22 image-level points under the strong shift, and the linear probe on clean views loses 18. Training on jittered views reduces the loss to about 11 points for every configuration that does it, including a linear probe trained on clean and jittered views (10.8), which scores 79.5\% against 80.0\% for the full model ($-$0.5, [$-$1.6, +0.7]).
+Compared with a probe trained on clean views only, stain augmentation is worth about 7 points under the strong shift (+7.1, [+5.1, +9.0], $p<0.001$). The consistency loss on its own, without jittered training images, recovers about 3 points (71.6\% against 68.6\% for clean views only; +3.0, [+1.6, +4.3], $p<0.001$), but once augmentation is used it adds nothing (+0.1 points when removed). At patient level the full model falls from 93.4\% to 90.1\%; averaging over many images absorbs part of the shift, but the patient-level differences are again too small to separate the configurations.
+
+\begin{widefigure}
+\centering\IncFig{width=0.8\textwidth}{fig_abl_stain}
+\caption{Accuracy under clean, mildly jittered and strongly shifted test images (mean over three fold assignments).}\label{fig:stain}
+\end{widefigure}
+
+In short, nearly all the accuracy comes from the foundation features, and nearly all the robustness from stain augmentation. The attention network is competitive with a linear probe but does not beat it.
+
+\subsection{Effect of the Evaluation Protocol}
+With a leaky image-level random split the same Phikon-v2 probe reaches \RLeakyAcc{} accuracy, but only \RHonestProbeAcc{} when patients are held out, on the same data and with the same model. This difference of about six points is larger than any difference between model variants in Table~\ref{tab:abl}. Accuracies of 97--99\% reported for BreakHis under random image splits therefore cannot be compared with the numbers here.
+
+\subsection{Uncertainty}
+Cross-conformal prediction sets at a 95\% target cover \RConfCov{} of the images; \RConfSingle{} of them receive a single label and these are \RConfSingleAcc{} correct, while the rest receive both labels and are flagged for review. Selective prediction gives \RSelSeventy{} image accuracy on the 70\% most confident images and \RSelFifty{} at 50\% coverage; on the 70\% most confident patients, patient accuracy is \RSelPatSeventy. Table~\ref{tab:unc} has the other targets and coverages. The empirical coverage is a little below the nominal level (\RConfCov{} for the 95\% target). The reliability diagram and the risk--coverage curves are in Fig.~\ref{fig:cal}.
+
+\begin{table}[t]
+\caption{Cross-conformal prediction sets (image level) and selective prediction.}\label{tab:unc}
+\centering\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Target & Coverage (\%) & Set size & Single label (\%) & Single-label acc. (\%)\\
+\midrule
+99\% & 99.0 & 1.35 & 65.1 & 98.4 \\
+95\% & 94.5 & 1.10 & 90.1 & 93.9 \\
+90\% & 89.1 & 0.97 & 96.8 & 91.9 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Selective prediction: accuracy on the most confident cases}}\\
+Coverage & \multicolumn{2}{c}{Image acc. (\%)} & \multicolumn{2}{c}{Patient acc. (\%)}\\
+50\% & \multicolumn{2}{c}{99.2} & \multicolumn{2}{c}{97.5} \\
+70\% & \multicolumn{2}{c}{98.1} & \multicolumn{2}{c}{98.2} \\
+80\% & \multicolumn{2}{c}{96.4} & \multicolumn{2}{c}{98.5} \\
+90\% & \multicolumn{2}{c}{94.1} & \multicolumn{2}{c}{97.3} \\
+95\% & \multicolumn{2}{c}{92.5} & \multicolumn{2}{c}{--} \\
+100\% & \multicolumn{2}{c}{90.7} & \multicolumn{2}{c}{95.1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{widefigure}
+\centering\IncFig{width=0.85\textwidth}{fig_calibration}
+\caption{Reliability diagram, score distributions and threshold sweep (the threshold itself stays at 0.5).}\label{fig:cal}
+\end{widefigure}
+
+\subsection{Explanations and a Case Study}
+Both explanation methods are clearly more faithful than a random ranking of the image cells (Wilcoxon signed-rank test on 60 images, $p<0.001$ for deletion). Occlusion of the fused score is the better of the two: its deletion AUC is \RDelOcc{} against \RDelVit{} for the transformer-relevance map and \RDelRand{} for random order, and its insertion AUC is \RInsOcc{} against \RInsVit{} and \RInsRand. This is not surprising, since occlusion probes the fused score while the relevance map explains only the Phikon-v2 branch of it.
+
+Figure~\ref{fig:dash} shows the dashboard for one of the errors, malignant patient 14-15687B, who is scored 0.03. The per-magnification probabilities fall from 0.72 at 40$\times$ to 0.01 at 400$\times$, and the second-level attention puts about half of its weight on 400$\times$. The retrieved training cases are 40\% malignant, and the subtype profile points to fibroadenoma and tubular adenoma, so the evidence record itself looks ambiguous. The referral flag nevertheless stayed off, because it only looks at the distance of the probability from 0.5. The language-model report for this patient passed the verifier on the second attempt, yet it calls the predictions consistent across magnifications although the probabilities range from 0.72 to 0.01, which the verifier cannot detect. For a confident true-positive patient the text passed on the third attempt.
+
+\begin{widefigure}
+\centering\IncFig{width=0.96\textwidth}{fig_dashboard_2}
+\caption{Dashboard for a misclassified patient: representative field, transformer relevance, occlusion, segmented nuclei, SHAP of the nuclear features, per-magnification probability and attention, subtype profile and report.}\label{fig:dash}
+\end{widefigure}
+
+
+\section{Discussion}
+\textbf{The protocol matters more than the architecture.} The gap between a leaky and a patient-disjoint split is about six points, and the three patient-to-fold assignments of the ablation give patient accuracies of 95.1\%, 92.6\% and 92.6\% for the same model. With 81 patients a single split cannot support claims at the one- or two-point level, which is also why the improvement over HistoXNet \cite{lasya_histoxnet} (89.3\% and 92.6\%) should not be over-read: the difference lies inside the confidence intervals, and the two studies used different fold assignments. We would recommend repeated splits for BreakHis.
+
+\textbf{What the ablation says.} Our expectation was that the hierarchy, the instance supervision and the consistency loss would each help. In the data they do not. The Phikon-v2 embeddings carry most of the signal, a linear probe on them is as accurate as the attention network, and the only thing that clearly protects against a stain shift is showing the model jittered images during training. We still think the network is useful, since it gives attention weights per image and per magnification, a patient score that can be computed from any subset of images, and the explanations of the case study, but we did not measure any of these as an accuracy gain and do not claim one. We also did not test the network on a real second cohort, and a synthetic recolouring is a weak stand-in for the differences between scanners and laboratories.
+
+\textbf{Limitations.} The study uses one dataset with few patients in some benign subtypes and no external cohort. Phikon-v2 is released under a non-commercial licence. The relevance map explains one branch of the fused score. The report verifier checks numbers, a few forbidden phrases and the referral wording, not meaning: a verified report still said that the model's confidence was high, which the record does not state, and another presented tissue features from a reference description as if the model had seen them. The referral flag ignores disagreement between magnifications and between ensemble members and missed a wrong prediction in the case study; including that disagreement is the first change we would make. The reports were not rated by pathologists, and the headline patient accuracy depends on one or two patients. The system is a research prototype and not a medical device.
+
+\section{Conclusion}
+We built a patient-level pipeline for BreakHis that combines frozen foundation features, a two-level attention network, conformal uncertainty, tested explanations and a language-model report that is checked against the model output, and evaluated it with a patient-disjoint protocol. On the pre-specified split it reaches \RImgAcc{} image-level and \RPatAcc{} patient-level accuracy; averaged over three splits the patient-level figure is lower. A repeated-split ablation shows that the foundation features and stain augmentation explain most of the performance and robustness, and that a linear probe on the same features is as accurate as the attention network. The most useful lessons are therefore about evaluation and stain augmentation, and the next steps are external validation on other cohorts, a referral rule that uses disagreement, and a clinician-rated study of the reports.
+\begin{thebibliography}{47}
+\bibitem{suh2020}
+Y. J. Suh, J. Jung, and B. J. Cho, ``Automated breast cancer detection in digital mammograms of various densities via deep learning,'' \textit{J. Pers. Med.}, vol. 10, no. 4, p. 211, 2020, doi: 10.3390/jpm10040211.
+
+\bibitem{mcKinney2020}
+S. M. McKinney, M. Sieniek, V. Godbole, \textit{et al.}, ``International evaluation of an AI system for breast cancer screening,'' \textit{Nature}, vol. 577, pp. 89--94, 2020, doi: 10.1038/s41586-019-1799-6.
+
+\bibitem{wu2020}
+N. Wu, J. Phang, J. Park, \textit{et al.}, ``Deep neural networks improve radiologists' performance in breast cancer screening,'' \textit{IEEE Trans. Med. Imaging}, vol. 39, no. 4, pp. 1184--1194, 2020, doi: 10.1109/TMI.2019.2945514.
+
+\bibitem{rana2026}
+I. Rana, ``Deep learning-based segmentation, classification, and explainable diagnosis of breast cancer lesions,'' \textit{J. Intell. Decis. Mak. Inf. Sci.}, vol. 3, no. 7s, pp. 1932--1950, 2026.
+
+\bibitem{singh2026}
+T. Singh, S. Reddy, G. Varun, and A. K., ``Breast cancer detection in histopathology images using attention-based deep learning,'' in \textit{Proc. Int. Conf. Intelligent Computing, Networks, and Security (IC-ICNS)}, Bhubaneswar, India, 2026, pp. 1--6, doi: 10.1109/IC-ICNS68863.2026.11537878.
+
+\bibitem{spanhol2016}
+F. A. Spanhol, L. S. Oliveira, C. Petitjean, and L. Heutte, ``A dataset for breast cancer histopathological image classification,'' \textit{IEEE Trans. Biomed. Eng.}, vol. 63, no. 7, pp. 1455--1462, 2016, doi: 10.1109/TBME.2015.2496264.
+
+\bibitem{filiot2024}
+A. Filiot, P. Jacob, A. Mac Kain, and C. Saillard, ``Phikon-v2, a large and public feature extractor for biomarker prediction,'' arXiv:2409.09173, 2024.
+
+\bibitem{chen2024uni}
+R. J. Chen, T. Ding, M. Y. Lu, \textit{et al.}, ``Towards a general-purpose foundation model for computational pathology,'' \textit{Nat. Med.}, vol. 30, pp. 850--862, 2024.
+
+\bibitem{vorontsov2024}
+E. Vorontsov, A. Bozkurt, A. Casson, \textit{et al.}, ``A foundation model for clinical-grade computational pathology and rare cancers detection,'' \textit{Nat. Med.}, vol. 30, pp. 2924--2935, 2024.
+
+\bibitem{selvaraju2017}
+R. R. Selvaraju, M. Cogswell, A. Das, R. Vedantam, D. Parikh, and D. Batra, ``Grad-{CAM}: Visual explanations from deep networks via gradient-based localization,'' in \textit{Proc. IEEE Int. Conf. Computer Vision (ICCV)}, 2017, pp. 618--626.
+
+\bibitem{rodriguez2019}
+A. Rodriguez-Ruiz, K. L{\aa}ng, A. Gubern-Merida, \textit{et al.}, ``Stand-alone artificial intelligence for breast cancer detection in mammography: Comparison with 101 radiologists,'' \textit{J. Natl. Cancer Inst.}, vol. 111, no. 9, pp. 916--922, 2019, doi: 10.1093/jnci/djy222.
+
+\bibitem{kim2020}
+H. E. Kim, H. H. Kim, B. K. Han, \textit{et al.}, ``Changes in cancer detection and false-positive recall in mammography using artificial intelligence: A retrospective, multireader study,'' \textit{Lancet Digit. Health}, vol. 2, no. 3, pp. e138--e148, 2020, doi: 10.1016/S2589-7500(20)30003-0.
+
+\bibitem{schaffter2020}
+T. Schaffter, D. S. Buist, C. I. Lee, \textit{et al.}, ``Evaluation of combined artificial intelligence and radiologist assessment to interpret screening mammograms,'' \textit{JAMA Netw. Open}, vol. 3, no. 3, p. e200265, 2020, doi: 10.1001/jamanetworkopen.2020.0265.
+
+\bibitem{becker2017}
+A. S. Becker, M. Marcon, S. Ghafoor, \textit{et al.}, ``Deep learning in mammography: Diagnostic accuracy of a multipurpose image analysis software in the detection of breast cancer,'' \textit{Invest. Radiol.}, vol. 52, no. 7, pp. 434--440, 2017, doi: 10.1097/RLI.0000000000000358.
+
+\bibitem{ribli2018}
+D. Ribli, A. Horv{\'a}th, Z. Unger, \textit{et al.}, ``Detecting and classifying lesions in mammograms with deep learning,'' \textit{Sci. Rep.}, vol. 8, p. 4165, 2018, doi: 10.1038/s41598-018-22437-z.
+
+\bibitem{kooi2017}
+T. Kooi, G. Litjens, B. van Ginneken, \textit{et al.}, ``Large scale deep learning for computer aided detection of mammographic lesions,'' \textit{Med. Image Anal.}, vol. 35, pp. 303--312, 2017, doi: 10.1016/j.media.2016.07.007.
+
+\bibitem{kooi2017b}
+T. Kooi and N. Karssemeijer, ``Classifying symmetrical differences and temporal change for the detection of malignant masses in mammography using deep neural networks,'' \textit{J. Med. Imaging}, vol. 4, no. 4, p. 044501, 2017, doi: 10.1117/1.JMI.4.4.044501.
+
+\bibitem{ss2026}
+S. S., A. D. Kumar, and I. T. S., ``Identification and characterization of structural variant breakpoint hotspots in breast cancer genomes,'' in \textit{Proc. Int. Conf. Current Trends in Advanced Computing (ICCTAC)}, Bengaluru, India, 2026, pp. 1--5, doi: 10.1109/ICCTAC68277.2026.11524518.
+
+\bibitem{atm2026}
+A. T. M., G. Mahesh, and R. S. G., ``Scalable deep learning framework for microwave imaging in cancer screening,'' in \textit{Proc. 5th Int. Conf. Power, Control and Computing Technologies (ICPC2T)}, Raipur, India, 2026, pp. 156--161, doi: 10.1109/ICPC2T68221.2026.11646306.
+
+\bibitem{kolawole}
+A. F. Kolawole, ``Multimodal computer vision for breast cancer detection: Integrating mammography, ultrasound, and histopathology data with advanced deep learning.''
+
+\bibitem{kumar2026}
+A. Kumar, M. Khan, G. Mittal, \textit{et al.}, ``Explainable vision transformer framework for breast lesion classification with Grad-CAM support,'' \textit{Cancer Imaging}, 2026.
+
+\bibitem{ranjan2026}
+N. Ranjan, H. Shishodia, H. Mishra, I. Gaur, and A. S. Mehta, ``AI in breast cancer detection and diagnosis: Challenges and future directions,'' in \textit{Sustainable Developments in Computer Engineering, Green Technology and Smart Systems}, 2026, pp. 148--154.
+
+\bibitem{abdulkadiri2026}
+Z. Abdulkadiri, M. Suleiman, and J. Abah, ``Transfer learning model for breast cancer detection using mammograms from low-resource settings,'' \textit{FUDMA J. Sci.}, vol. 10, no. 12, pp. 362--367, 2026.
+
+\bibitem{jafari2026}
+F. Jafari, H. Ghafari, and H. Farsi, ``An optimization-driven framework for breast cancer detection and classification using YOLOv11 enhanced with gravitational search algorithm and Kalman filtering,'' \textit{Iranica J. Energy Environ.}, articles in press, 2026.
+
+\bibitem{sahoo2026}
+N. Sahoo, A. Kar, and V. Khemchandani, ``Performance evaluation of deep learning based YOLOv5 and YOLOv8 models for real time breast cancer detection in mammographic images,'' \textit{Discover Oncology}, 2026.
+
+\bibitem{nair2022}
+N. B. Nair, T. Singh, A. Thakur, and P. Duraisamy, ``Deployment of breast cancer hybrid net using deep learning,'' in \textit{Proc. 13th Int. Conf. Computing, Communication and Networking Technologies (ICCCNT)}, Kharagpur, India, 2022, pp. 1--6, doi: 10.1109/ICCCNT54827.2022.9984513.
+
+\bibitem{mishra2023}
+P. Mishra, S. Khare, T. Singh, R. R. Nair, and M. Sharma, ``Classification of breast cancer using a novel neural network-based architecture,'' in \textit{Proc. 14th Int. Conf. Computing, Communication and Networking Technologies (ICCCNT)}, Delhi, India, 2023, pp. 1--6, doi: 10.1109/ICCCNT56998.2023.10306841.
+
+\bibitem{pattanayak2025}
+S. Pattanayak, T. Singh, and R. Kumar, ``Refined prognostication of pathological complete response in breast cancer using radiomic features and optimized InceptionV3 with DCE-MRI,'' \textit{Sci. Rep.}, vol. 15, 2025, doi: 10.1038/s41598-025-08565-3.
+
+\bibitem{lasya_cbis}
+V. Lasya, V. Dhinakaran, and T. Singh, ``Context-aware multi-scale explainable computer vision framework for breast lesion classification,'' manuscript, Amrita School of Computing, Amrita Vishwa Vidyapeetham, Bengaluru, 2026.
+
+\bibitem{sanchez2025}
+E. S{\'a}nchez-Femat, C. E. Galv{\'a}n-Tejada, J. I. Galv{\'a}n-Tejada, \textit{et al.}, ``{CBIS-DDSM-R}: A curated radiomic feature dataset for breast cancer classification,'' \textit{Data}, vol. 10, no. 11, Art. no. 179, 2025, doi: 10.3390/data10110179.
+
+\bibitem{lasya_histoxnet}
+V. Lasya, V. Dhinakaran, and T. Singh, ``HistoXNet: A stain-robust, foundation-model-augmented and explainable framework for patient-level breast cancer classification in histopathology,'' manuscript, Amrita School of Computing, Amrita Vishwa Vidyapeetham, Bengaluru, 2026.
+
+\bibitem{bayramoglu2016}
+N. Bayramoglu, J. Kannala, and J. Heikkil{\"a}, ``Deep learning for magnification independent breast cancer histopathology image classification,'' in \textit{Proc. 23rd Int. Conf. Pattern Recognition (ICPR)}, 2016, pp. 2440--2445.
+
+\bibitem{ilse2018}
+M. Ilse, J. Tomczak, and M. Welling, ``Attention-based deep multiple instance learning,'' in \textit{Proc. 35th Int. Conf. Machine Learning (ICML)}, PMLR vol. 80, 2018, pp. 2127--2136.
+
+\bibitem{lu2021clam}
+M. Y. Lu, D. F. K. Williamson, T. Y. Chen, R. J. Chen, M. Barbieri, and F. Mahmood, ``Data-efficient and weakly supervised computational pathology on whole-slide images,'' \textit{Nat. Biomed. Eng.}, vol. 5, pp. 555--570, 2021.
+
+\bibitem{shao2021transmil}
+Z. Shao, H. Bian, Y. Chen, Y. Wang, J. Zhang, X. Ji, and Y. Zhang, ``{TransMIL}: Transformer based correlated multiple instance learning for whole slide image classification,'' in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 34, 2021.
+
+\bibitem{lewis2020}
+P. Lewis, E. Perez, A. Piktus, \textit{et al.}, ``Retrieval-augmented generation for knowledge-intensive {NLP} tasks,'' in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 33, 2020, pp. 9459--9474.
+
+\bibitem{ruifrok2001}
+A. C. Ruifrok and D. A. Johnston, ``Quantification of histochemical staining by color deconvolution,'' \textit{Anal. Quant. Cytol. Histol.}, vol. 23, no. 4, pp. 291--299, 2001.
+
+\bibitem{tellez2019}
+D. Tellez, G. Litjens, P. B{\'a}ndi, \textit{et al.}, ``Quantifying the effects of data augmentation and stain color normalization in convolutional neural networks for computational pathology,'' \textit{Med. Image Anal.}, vol. 58, p. 101544, 2019.
+
+\bibitem{oquab2024}
+M. Oquab, T. Darcet, T. Moutakanni, \textit{et al.}, ``{DINOv2}: Learning robust visual features without supervision,'' \textit{Trans. Mach. Learn. Res.}, 2024.
+
+\bibitem{liu2022convnext}
+Z. Liu, H. Mao, C.-Y. Wu, C. Feichtenhofer, T. Darrell, and S. Xie, ``A {ConvNet} for the 2020s,'' in \textit{Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)}, 2022, pp. 11976--11986.
+
+\bibitem{lundberg2017}
+S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 30, 2017.
+
+\bibitem{guo2017}
+C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, ``On calibration of modern neural networks,'' in \textit{Proc. 34th Int. Conf. Machine Learning (ICML)}, PMLR vol. 70, 2017, pp. 1321--1330.
+
+\bibitem{angelopoulos2021}
+A. N. Angelopoulos and S. Bates, ``A gentle introduction to conformal prediction and distribution-free uncertainty quantification,'' arXiv:2107.07511, 2021.
+
+\bibitem{geifman2017}
+Y. Geifman and R. El-Yaniv, ``Selective classification for deep neural networks,'' in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 30, 2017.
+
+\bibitem{chefer2021}
+H. Chefer, S. Gur, and L. Wolf, ``Transformer interpretability beyond attention visualization,'' in \textit{Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)}, 2021, pp. 782--791.
+
+\bibitem{zeiler2014}
+M. D. Zeiler and R. Fergus, ``Visualizing and understanding convolutional networks,'' in \textit{Proc. European Conf. Computer Vision (ECCV)}, 2014, pp. 818--833.
+
+\bibitem{petsiuk2018}
+V. Petsiuk, A. Das, and K. Saenko, ``{RISE}: Randomized input sampling for explanation of black-box models,'' in \textit{Proc. British Machine Vision Conf. (BMVC)}, 2018.
+\end{thebibliography}
+
+\end{document}

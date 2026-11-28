@@ -1,0 +1,312 @@
+{
+ "confident true positive": {
+  "patient": "14-16716",
+  "evidence": {
+   "patient_id": "14-16716",
+   "n_images": 137,
+   "model_output": {
+    "patient_malignancy_probability": 0.983,
+    "patient_call": "malignant",
+    "fraction_of_images_called_malignant": 1.0
+   },
+   "per_magnification": [
+    {
+     "magnification": 40,
+     "malignancy_probability": 0.965,
+     "n_images": 38,
+     "attention_weight": 0.161
+    },
+    {
+     "magnification": 100,
+     "malignancy_probability": 0.979,
+     "n_images": 36,
+     "attention_weight": 0.245
+    },
+    {
+     "magnification": 200,
+     "malignancy_probability": 0.981,
+     "n_images": 34,
+     "attention_weight": 0.314
+    },
+    {
+     "magnification": 400,
+     "malignancy_probability": 0.987,
+     "n_images": 29,
+     "attention_weight": 0.28
+    }
+   ],
+   "most_influential_images": [
+    {
+     "file": "SOB_M_DC-14-16716-400-016.png",
+     "magnification": 400,
+     "attention": 0.066,
+     "image_probability": 0.996
+    },
+    {
+     "file": "SOB_M_DC-14-16716-400-027.png",
+     "magnification": 400,
+     "attention": 0.062,
+     "image_probability": 0.996
+    },
+    {
+     "file": "SOB_M_DC-14-16716-400-001.png",
+     "magnification": 400,
+     "attention": 0.059,
+     "image_probability": 0.994
+    }
+   ],
+   "learned_subtype_profile": [
+    {
+     "subtype": "ductal carcinoma",
+     "score": 0.835
+    },
+    {
+     "subtype": "mucinous carcinoma",
+     "score": 0.11
+    },
+    {
+     "subtype": "papillary carcinoma",
+     "score": 0.04
+    }
+   ],
+   "retrieved_similar_training_cases": {
+    "n_neighbours": 685,
+    "fraction_malignant": 0.98,
+    "top_subtypes": [
+     {
+      "subtype": "ductal carcinoma",
+      "fraction": 0.756
+     },
+     {
+      "subtype": "mucinous carcinoma",
+      "fraction": 0.114
+     },
+     {
+      "subtype": "lobular carcinoma",
+      "fraction": 0.055
+     }
+    ],
+    "distinct_training_patients": 41
+   },
+   "nuclear_morphometrics": {
+    "nuc_density": {
+     "description": "nuclear density",
+     "patient_median": 20.994,
+     "benign_training_median": 16.149,
+     "malignant_training_median": 15.031
+    },
+    "area_cv": {
+     "description": "nuclear pleomorphism (area CV)",
+     "patient_median": 1.649,
+     "benign_training_median": 1.445,
+     "malignant_training_median": 1.323
+    },
+    "area_mean": {
+     "description": "mean nuclear area",
+     "patient_median": 186.231,
+     "benign_training_median": 149.527,
+     "malignant_training_median": 148.511
+    },
+    "nn_dist_cv": {
+     "description": "nuclear spacing irregularity",
+     "patient_median": 0.379,
+     "benign_training_median": 0.412,
+     "malignant_training_median": 0.433
+    },
+    "nuc_area_frac": {
+     "description": "nuclear area fraction",
+     "patient_median": 0.373,
+     "benign_training_median": 0.267,
+     "malignant_training_median": 0.265
+    }
+   },
+   "uncertainty": {
+    "prediction_set_coverage_target": 0.95,
+    "patient_prediction_set": [
+     "malignant"
+    ],
+    "representative_image_prediction_set": [
+     "malignant"
+    ],
+    "ensemble_disagreement_sd": 0.086,
+    "referral_advice": "no special referral is advised because the score is far from the decision boundary"
+   },
+   "validated_performance": {
+    "patient_accuracy": 0.951,
+    "image_accuracy": 0.907,
+    "patient_auc": 0.989,
+    "validation": "patient-disjoint 5-fold cross-validation"
+   },
+   "reference_descriptions": [
+    "ductal carcinoma: irregular nests, cords or glands of atypical cells with pleomorphic nuclei infiltrating the stroma",
+    "mucinous carcinoma: clusters of tumour cells floating in pools of extracellular mucin",
+    "lobular carcinoma: discohesive small cells arranged in single files or targetoid patterns"
+   ]
+  },
+  "report": "**Model Output**\nThe breast-histopathology AI system predicts a patient probability of 0.983 and calls the patient \"malignant\". The fraction of images called malignant is 1.0.\n\n**Consistency across magnifications**\nThe model output is consistent across magnifications, with a high level of confidence in the malignancy prediction. The malignancy probability is highest at 400x magnification (0.987) and lowest at 40x magnification (0.965).\n\n**Associated histological patterns**\nThe most influential images show features consistent with ductal carcinoma, including irregular nests, cords, or glands of atypical cells with pleomorphic nuclei infiltrating the stroma.\n\n**Confidence and uncertainty**\nThe model's confidence in the malignancy prediction is high, with a prediction set coverage target of 0.95. However, there is some uncertainty, with an ensemble disagreement standard deviation of 0.086.\n\n**Limitations**\nThe model's performance is validated through patient-disjoint 5-fold cross-validation, with high accuracy rates for patient and image predictions. However, the model's output should be confirmed by a pathologist.",
+  "report_path": "LLM (llama3.2:3b), verified on attempt 3",
+  "checks": {
+   "ok": true,
+   "unsupported_numbers": [],
+   "banned_phrases": [],
+   "defers_to_pathologist": true,
+   "states_probability_and_call": true,
+   "referral_inconsistent": []
+  }
+ },
+ "misclassified patient": {
+  "patient": "14-15687B",
+  "evidence": {
+   "patient_id": "14-15687B",
+   "n_images": 62,
+   "model_output": {
+    "patient_malignancy_probability": 0.03,
+    "patient_call": "benign",
+    "fraction_of_images_called_malignant": 0.226
+   },
+   "per_magnification": [
+    {
+     "magnification": 40,
+     "malignancy_probability": 0.718,
+     "n_images": 17,
+     "attention_weight": 0.071
+    },
+    {
+     "magnification": 100,
+     "malignancy_probability": 0.446,
+     "n_images": 16,
+     "attention_weight": 0.107
+    },
+    {
+     "magnification": 200,
+     "malignancy_probability": 0.029,
+     "n_images": 14,
+     "attention_weight": 0.336
+    },
+    {
+     "magnification": 400,
+     "malignancy_probability": 0.013,
+     "n_images": 15,
+     "attention_weight": 0.485
+    }
+   ],
+   "most_influential_images": [
+    {
+     "file": "SOB_M_PC-14-15687B-400-005.png",
+     "magnification": 400,
+     "attention": 0.458,
+     "image_probability": 0.004
+    },
+    {
+     "file": "SOB_M_PC-14-15687B-400-006.png",
+     "magnification": 400,
+     "attention": 0.143,
+     "image_probability": 0.027
+    },
+    {
+     "file": "SOB_M_PC-14-15687B-400-012.png",
+     "magnification": 400,
+     "attention": 0.122,
+     "image_probability": 0.02
+    }
+   ],
+   "learned_subtype_profile": [
+    {
+     "subtype": "fibroadenoma",
+     "score": 0.293
+    },
+    {
+     "subtype": "tubular adenoma",
+     "score": 0.275
+    },
+    {
+     "subtype": "mucinous carcinoma",
+     "score": 0.193
+    }
+   ],
+   "retrieved_similar_training_cases": {
+    "n_neighbours": 310,
+    "fraction_malignant": 0.397,
+    "top_subtypes": [
+     {
+      "subtype": "mucinous carcinoma",
+      "fraction": 0.358
+     },
+     {
+      "subtype": "fibroadenoma",
+      "fraction": 0.355
+     },
+     {
+      "subtype": "tubular adenoma",
+      "fraction": 0.165
+     }
+    ],
+    "distinct_training_patients": 17
+   },
+   "nuclear_morphometrics": {
+    "nuc_density": {
+     "description": "nuclear density",
+     "patient_median": 21.304,
+     "benign_training_median": 15.28,
+     "malignant_training_median": 15.901
+    },
+    "area_cv": {
+     "description": "nuclear pleomorphism (area CV)",
+     "patient_median": 1.522,
+     "benign_training_median": 1.522,
+     "malignant_training_median": 1.284
+    },
+    "area_mean": {
+     "description": "mean nuclear area",
+     "patient_median": 143.221,
+     "benign_training_median": 153.897,
+     "malignant_training_median": 143.158
+    },
+    "nn_dist_cv": {
+     "description": "nuclear spacing irregularity",
+     "patient_median": 0.389,
+     "benign_training_median": 0.419,
+     "malignant_training_median": 0.421
+    },
+    "nuc_area_frac": {
+     "description": "nuclear area fraction",
+     "patient_median": 0.312,
+     "benign_training_median": 0.266,
+     "malignant_training_median": 0.26
+    }
+   },
+   "uncertainty": {
+    "prediction_set_coverage_target": 0.95,
+    "patient_prediction_set": [
+     "benign"
+    ],
+    "representative_image_prediction_set": [
+     "benign"
+    ],
+    "ensemble_disagreement_sd": 0.363,
+    "referral_advice": "no special referral is advised because the score is far from the decision boundary"
+   },
+   "validated_performance": {
+    "patient_accuracy": 0.951,
+    "image_accuracy": 0.907,
+    "patient_auc": 0.989,
+    "validation": "patient-disjoint 5-fold cross-validation"
+   },
+   "reference_descriptions": [
+    "mucinous carcinoma: clusters of tumour cells floating in pools of extracellular mucin",
+    "fibroadenoma: biphasic proliferation of epithelial ducts within a cellular stroma",
+    "tubular adenoma: closely packed small round tubules with scant stroma"
+   ]
+  },
+  "report": "**Model Output**\nThe model output indicates a patient probability of 0.03 for malignancy, with a call of \"benign\". The fraction of images called malignant is 0.226.\n\n**Consistency across magnifications**\nThe model's predictions are consistent across different magnifications, with a decreasing probability of malignancy as magnification increases. The highest probability of malignancy is at 40x, with a probability of 0.718.\n\n**Associated histological patterns**\nThe model's output is associated with the following histological patterns: fibroadenoma (score: 0.293), tubular adenoma (score: 0.275), and mucinous carcinoma (score: 0.193).\n\n**Confidence and uncertainty**\nThe model's confidence in its predictions is reflected in the uncertainty measures. The prediction set coverage target is 0.95, and the ensemble disagreement standard deviation is 0.363. The patient prediction set is [\"benign\"].\n\n**Limitations**\nThe model's limitations are reflected in the retrieved similar training cases, which have a fraction malignant of 0.397. The top subtypes are mucinous carcinoma (0.358), fibroadenoma (0.355), and tubular adenoma (0.165). The distinct training patients are 17. A pathologist must confirm the result.",
+  "report_path": "LLM (llama3.2:3b), verified on attempt 2",
+  "checks": {
+   "ok": true,
+   "unsupported_numbers": [],
+   "banned_phrases": [],
+   "defers_to_pathologist": true,
+   "states_probability_and_call": true,
+   "referral_inconsistent": []
+  }
+ }
+}

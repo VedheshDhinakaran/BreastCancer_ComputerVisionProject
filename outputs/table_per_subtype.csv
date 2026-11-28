@@ -1,0 +1,9 @@
+label,subtype,images,patients,acc,name
+0,A,444,4,0.8648648648648649,adenosis
+0,F,1014,10,0.908284023668639,fibroadenoma
+0,PT,453,3,0.9094922737306843,phyllodes tumour
+0,TA,569,7,0.9138840070298769,tubular adenoma
+1,DC,3451,38,0.9675456389452333,ductal carcinoma
+1,LC,626,5,0.9536741214057508,lobular carcinoma
+1,MC,792,9,0.7462121212121212,mucinous carcinoma
+1,PC,560,6,0.7303571428571428,papillary carcinoma
